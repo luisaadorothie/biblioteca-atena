@@ -4,7 +4,7 @@ Aplicação web para gerir o acervo, os empréstimos e os leitores de uma biblio
 
 O leitor consulta o catálogo, descobre em que **estante e prateleira** cada livro está, pede emprestado, devolve e recebe **recomendações** com base no que já leu. O funcionário tem acesso total: gere livros, leitores, empréstimos e histórico.
 
-> **Demonstração online:** _(cole o link do GitHub Pages aqui)_
+> **Demonstração online:** https://github.com/luisaadorothie/biblioteca-atena
 > Funciona com dados de exemplo no próprio navegador, sem banco de dados.
 
 ## Sumário
