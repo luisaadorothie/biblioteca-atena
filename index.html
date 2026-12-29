@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <title>ATENA · Biblioteca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-auth="boot" data-role="" data-view="catalog">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- ======================= LOGIN ======================= -->
+  <section class="auth" id="auth" aria-label="Entrar na biblioteca">
+    <div class="auth-pitch">
+      <a class="logo" href="#" aria-label="ATENA Biblioteca">
+        <span class="logo-text">ATENA<small>BIBLIOTECA</small></span>
+      </a>
+      <h1>Seu próximo livro<br />já tem <span class="grad">endereço.</span></h1>
+      <p class="lead">Entre para emprestar, devolver e saber exatamente em qual estante e prateleira cada livro está guardado.</p>
+      <ul class="feats">
+        <li><span class="fi">⌖</span><div><strong>Localização exata</strong><small>Estante e prateleira de cada título</small></div></li>
+        <li><span class="fi">✦</span><div><strong>Sugestões para você</strong><small>Livros escolhidos pelo que você já leu</small></div></li>
+        <li><span class="fi">◈</span><div><strong>Leitores e funcionários</strong><small>Cada perfil com as ferramentas certas</small></div></li>
+      </ul>
+    </div>
+
+    <div class="auth-card">
+      <h2 id="authTitle">Acessar a biblioteca</h2>
+      <p class="muted" id="authSub">Escolha seu perfil para continuar.</p>
+
+      <div class="role-tabs" id="roleTabs" data-role="leitor" role="tablist" aria-label="Perfil de acesso">
+        <span class="indicator" aria-hidden="true"></span>
+        <button type="button" role="tab" class="active" data-role="leitor" aria-selected="true">Leitor</button>
+        <button type="button" role="tab" data-role="funcionario" aria-selected="false">Funcionário</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginUser">E-mail ou matrícula</label>
+          <input id="loginUser" name="usuario" type="text" autocomplete="username" placeholder="voce@exemplo.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Senha</label>
+          <div class="pass">
+            <input id="loginPass" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required />
+            <button type="button" id="togglePass" class="eye" aria-label="Mostrar senha">Mostrar</button>
+          </div>
+        </div>
+        <label class="check" for="remember">
+          <input type="checkbox" id="remember" />
+          <span>Manter conectado neste dispositivo</span>
+        </label>
+        <p class="form-error" id="loginError" role="alert"></p>
+        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar</button>
+      </form>
+
+      <p class="switch" id="goSignupWrap">Primeiro acesso? <button type="button" class="link" id="goSignup">Criar minha conta</button></p>
+
+      <form id="signupForm" novalidate hidden>
+        <div class="field"><label for="suNome">Nome completo *</label><input id="suNome" type="text" autocomplete="name" placeholder="Como está na escola" /></div>
+        <div class="row2">
+          <div class="field"><label for="suTurma">Turma</label><input id="suTurma" type="text" maxlength="30" placeholder="Ex.: 2º A" /></div>
+          <div class="field"><label for="suMat">Matrícula</label><input id="suMat" type="text" maxlength="50" placeholder="Se já tiver" autocomplete="off" /></div>
+        </div>
+        <small class="help">Já tem matrícula da biblioteca? Informe-a junto com o mesmo nome do cadastro. Se não tem, deixe em branco que criamos uma para você.</small>
+        <div class="field"><label for="suEmail">E-mail *</label><input id="suEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" /></div>
+        <div class="row2">
+          <div class="field"><label for="suPass">Senha *</label><input id="suPass" type="password" autocomplete="new-password" placeholder="Mín. 6 caracteres" /></div>
+          <div class="field"><label for="suPass2">Repita a senha *</label><input id="suPass2" type="password" autocomplete="new-password" /></div>
+        </div>
+        <p class="form-error" id="signupError" role="alert"></p>
+        <button class="btn btn-primary btn-block" id="signupBtn" type="submit">Criar conta e entrar</button>
+        <p class="switch">Já tem conta? <button type="button" class="link" id="goLogin">Entrar</button></p>
+      </form>
+
+      <div class="demo" id="demoBox" hidden>
+        <small>Acesso de demonstração</small>
+        <code id="demoText"></code>
+        <button type="button" class="link" id="demoFill">Preencher automaticamente</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= APP ======================= -->
+  <header class="topbar">
+    <a class="logo" href="#top" aria-label="ATENA Biblioteca">
+      <span class="logo-text">ATENA<small>BIBLIOTECA</small></span>
+    </a>
+    <nav class="nav">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#destaques">Destaques</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+    <div class="topbar-right">
+      <button class="btn btn-ghost staff-only" id="viewToggle" type="button"><span id="viewLabel">Gestão</span></button>
+      <button class="btn btn-ghost" id="openLoans" type="button">
+        <span id="loansLabel">Meus empréstimos</span>
+        <span class="pill" id="loanCount">0</span>
+      </button>
+      <div class="user" id="userBox">
+        <span class="avatar" id="avatar" aria-hidden="true">?</span>
+        <span class="who"><strong id="userName">—</strong><small id="userRole">—</small></span>
+        <button class="icon-btn" id="logout" aria-label="Sair da conta" title="Sair" type="button">⏻</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="dot"></span> <span id="eyebrowText">Sistema online · acervo sincronizado</span></p>
+        <h1>O conhecimento,<br /><span class="grad">em outra dimensão.</span></h1>
+        <p class="lead">Explore, reserve e empreste livros com a velocidade de um sistema do futuro. Cada título mostra a estante e a prateleira onde está.</p>
+
+        <form class="search" id="searchForm" role="search" autocomplete="off">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 19a8 8 0 1 1 5.3-14M21 21l-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" role="combobox" aria-expanded="false" aria-controls="cmdList" aria-autocomplete="list" placeholder="Busque por título, autor, tema ou estante…" aria-label="Buscar livros" />
+          <kbd>/</kbd>
+          <div class="cmd-list" id="cmdList" role="listbox" hidden></div>
+        </form>
+
+        <div class="stats">
+          <div><strong data-count="stat-total">0</strong><span>Títulos</span></div>
+          <div><strong data-count="stat-disp">0</strong><span>Disponíveis</span></div>
+          <div><strong data-count="stat-cat">0</strong><span>Categorias</span></div>
+        </div>
+      </div>
+
+      <div class="orb reveal" aria-hidden="true">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <div class="core">
+          <svg viewBox="0 0 64 64" width="84" height="84"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h16a6 6 0 0 1 6 6v34a5 5 0 0 0-5-5H10z"/><path d="M54 12H38a6 6 0 0 0-6 6v34a5 5 0 0 1 5-5h17z"/></g></svg>
+        </div>
+        <span class="float f1">01</span><span class="float f2">∞</span><span class="float f3">{ }</span>
+      </div>
+    </section>
+
+    <!-- PARA VOCÊ (somente leitor) -->
+    <section id="rec" class="section reader-only" aria-labelledby="recTitle">
+      <div class="section-head">
+        <h2 id="recTitle">Para você</h2>
+        <p id="recSub">Sugestões com base no que você já leu.</p>
+      </div>
+      <div class="profile" id="profile"></div>
+      <div class="featured" id="recList"></div>
+    </section>
+
+    <!-- DESTAQUES -->
+    <section id="destaques" class="section">
+      <div class="section-head reveal">
+        <h2>Em destaque</h2>
+        <p>Os mais emprestados da semana.</p>
+      </div>
+      <div class="featured" id="featured"></div>
+    </section>
+
+    <!-- CATALOGO -->
+    <section id="catalogo" class="section">
+      <div class="section-head reveal">
+        <h2>Catálogo completo</h2>
+        <p id="resultInfo">Carregando acervo…</p>
+      </div>
+
+      <div class="toolbar reveal">
+        <div class="chips" id="chips" role="tablist" aria-label="Categorias"></div>
+        <div class="toolbar-right">
+          <label class="toggle">
+            <input type="checkbox" id="onlyAvailable" />
+            <span class="track"><span class="thumb"></span></span>
+            Só disponíveis
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="onlyBlack" />
+            <span class="track"><span class="thumb"></span></span>
+            Autoria negra
+          </label>
+          <select id="shelfFilter" aria-label="Filtrar por estante">
+            <option value="Todas">Todas as estantes</option>
+          </select>
+          <select id="sortBy" aria-label="Ordenar">
+            <option value="titulo">Título (A–Z)</option>
+            <option value="autor">Autor (A–Z)</option>
+            <option value="ano">Mais recentes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="books" id="books" aria-live="polite"></div>
+      <div class="empty" id="empty" hidden>
+        <div class="empty-icon">⌀</div>
+        <h3>Nenhum livro encontrado</h3>
+        <p>Tente outro termo ou limpe os filtros.</p>
+      </div>
+    </section>
+
+    <section id="sobre" class="section about reveal">
+      <div class="about-card">
+        <h2>Uma biblioteca que acompanha o seu ritmo</h2>
+        <p>Empréstimos em um clique, prazos claros e um acervo sempre atualizado. Pensada para ser rápida, acessível e agradável de usar em qualquer tela.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= PAINEL DE GESTÃO (somente funcionário) ======================= -->
+  <section class="admin" id="admin" aria-label="Painel de gestão">
+    <div class="admin-head">
+      <h2>Painel de gestão</h2>
+      <p class="muted">Controle total do acervo, dos usuários e dos empréstimos.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="admin-bar">
+      <div class="admin-tabs" id="adminTabs" role="tablist" aria-label="Seções da gestão">
+        <button type="button" role="tab" class="active" data-tab="livros" aria-selected="true">Livros</button>
+        <button type="button" role="tab" data-tab="usuarios" aria-selected="false">Usuários</button>
+        <button type="button" role="tab" data-tab="emprestimos" aria-selected="false">Empréstimos</button>
+        <button type="button" role="tab" data-tab="historico" aria-selected="false">Histórico</button>
+      </div>
+      <div class="admin-actions">
+        <input id="adminSearch" type="search" placeholder="Filtrar a lista…" aria-label="Filtrar a lista" autocomplete="off" />
+        <button class="btn btn-primary" id="adminNew" type="button">Novo livro</button>
+      </div>
+    </div>
+    <div class="table-wrap" id="adminTable"></div>
+  </section>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> ATENA Biblioteca</span>
+    <span class="muted">Feito para o futuro da leitura</span>
+  </footer>
+
+  <!-- DETALHES DO LIVRO -->
+  <dialog id="bookDialog" class="dialog">
+    <div class="dialog-body" id="dialogBody"></div>
+  </dialog>
+
+  <!-- FORMULÁRIO GENÉRICO (livro, usuário, empréstimo) -->
+  <dialog id="formDialog" class="dialog form-dialog">
+    <div class="form-body" id="formBody"></div>
+  </dialog>
+
+  <!-- CONFIRMAÇÃO -->
+  <dialog id="confirmDialog" class="dialog form-dialog narrow">
+    <div class="form-body" id="confirmBody"></div>
+  </dialog>
+
+  <!-- GAVETA DE EMPRESTIMOS -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Empréstimos">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">Meus empréstimos</h3>
+      <button class="icon-btn" id="closeLoans" aria-label="Fechar" type="button">✕</button>
+    </div>
+    <ul class="loan-list" id="loanList"></ul>
+  </aside>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
